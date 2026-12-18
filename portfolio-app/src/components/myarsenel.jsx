@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import {
   FaReact,
@@ -19,229 +19,354 @@ import {
   SiFramer,
   SiExpo,
   SiGraphql,
-  SiRedux
+  SiRedux,
+  SiExpress,
+  SiRedis,
+  SiGithubactions,
+  SiJsonwebtokens,
 } from "react-icons/si";
+import {
+  Layers,
+  Server,
+  Database,
+  Cloud,
+  Smartphone,
+  Zap,
+  Globe,
+  Sparkles,
+} from "lucide-react";
 
-// Categories definition
-const categories = [
+const CATEGORIES = [
   {
-    title: "Frontend Excellence",
-    color: "from-cyan-500/30 to-blue-500/5",
-    theme: "cyan",
+    id: "frontend",
+    shortLabel: "Frontend",
+    title: "Frontend Architecture",
+    subtitle: "Reactive interfaces, SSR & motion systems",
+    icon: Layers,
+    accentGlow: "rgba(34, 211, 238, 0.14)",
+    badgeClass: "text-cyan-300 border-cyan-400/25 bg-cyan-500/10",
+    dotClass: "bg-cyan-400",
+    gridSpan: "lg:col-span-3",
+    tileGridClass: "grid-cols-2 sm:grid-cols-3",
     tech: [
-      { name: "React", icon: <FaReact className="text-[#61DAFB]" /> },
-      { name: "Next.js", icon: <SiNextdotjs className="text-white" /> },
-      { name: "TypeScript", icon: <SiTypescript className="text-[#3178C6]" /> },
-      { name: "Tailwind", icon: <SiTailwindcss className="text-[#06B6D4]" /> },
-      { name: "Framer", icon: <SiFramer className="text-white" /> },
-      { name: "Redux", icon: <SiRedux className="text-[#764ABC]" /> },
+      { name: "React", role: "UI Library", icon: FaReact, iconColor: "text-[#61DAFB]" },
+      { name: "Next.js", role: "SSR / Full-Stack", icon: SiNextdotjs, iconColor: "text-white" },
+      { name: "TypeScript", role: "Type Safety", icon: SiTypescript, iconColor: "text-[#3178C6]" },
+      { name: "Tailwind CSS", role: "Design System", icon: SiTailwindcss, iconColor: "text-[#06B6D4]" },
+      { name: "Framer Motion", role: "Animations", icon: SiFramer, iconColor: "text-white" },
+      { name: "Redux", role: "State Mgmt", icon: SiRedux, iconColor: "text-[#764ABC]" },
     ],
   },
   {
-    title: "Backend Core",
-    color: "from-emerald-500/30 to-green-500/5",
-    theme: "emerald",
+    id: "backend",
+    shortLabel: "Backend",
+    title: "Backend & APIs",
+    subtitle: "Scalable services, auth & data transport",
+    icon: Server,
+    accentGlow: "rgba(16, 185, 129, 0.14)",
+    badgeClass: "text-emerald-300 border-emerald-400/25 bg-emerald-500/10",
+    dotClass: "bg-emerald-400",
+    gridSpan: "lg:col-span-3",
+    tileGridClass: "grid-cols-2 sm:grid-cols-3",
     tech: [
-      { name: "Node.js", icon: <FaNodeJs className="text-[#339933]" /> },
-      { name: "GraphQL", icon: <SiGraphql className="text-[#E10098]" /> },
-      { name: "REST API", icon: <span className="text-emerald-400">⚡</span> },
-      { name: "JWT Sec", icon: <span className="text-amber-400">🔐</span> },
-      { name: "Express", icon: <span className="text-white font-bold">ex</span> },
+      { name: "Node.js", role: "JS Runtime", icon: FaNodeJs, iconColor: "text-[#5FA04E]" },
+      { name: "Express", role: "REST Framework", icon: SiExpress, iconColor: "text-white" },
+      { name: "GraphQL", role: "Typed APIs", icon: SiGraphql, iconColor: "text-[#E10098]" },
+      { name: "REST API", role: "HTTP Services", icon: Zap, iconColor: "text-emerald-400" },
+      { name: "JWT Auth", role: "Security", icon: SiJsonwebtokens, iconColor: "text-amber-400" },
     ],
   },
   {
-    title: "Database Ecosystem",
-    color: "from-amber-500/30 to-orange-500/5",
-    theme: "amber",
+    id: "database",
+    shortLabel: "Databases",
+    title: "Data & Caching",
+    subtitle: "Document, relational & in-memory stores",
+    icon: Database,
+    accentGlow: "rgba(245, 158, 11, 0.14)",
+    badgeClass: "text-amber-300 border-amber-400/25 bg-amber-500/10",
+    dotClass: "bg-amber-400",
+    gridSpan: "lg:col-span-2",
+    tileGridClass: "grid-cols-2",
     tech: [
-      { name: "MongoDB", icon: <SiMongodb className="text-[#47A248]" /> },
-      { name: "PostgreSQL", icon: <SiPostgresql className="text-[#4169E1]" /> },
-      { name: "Firebase", icon: <SiFirebase className="text-[#FFCA28]" /> },
-      { name: "Redis", icon: <span className="text-red-500 font-bold">Re</span> },
+      { name: "MongoDB", role: "NoSQL Store", icon: SiMongodb, iconColor: "text-[#47A248]" },
+      { name: "PostgreSQL", role: "Relational SQL", icon: SiPostgresql, iconColor: "text-[#60A5FA]" },
+      { name: "Redis", role: "In-Memory Cache", icon: SiRedis, iconColor: "text-[#EF4444]" },
+      { name: "Firebase", role: "Realtime BaaS", icon: SiFirebase, iconColor: "text-[#FFCA28]" },
     ],
   },
   {
+    id: "devops",
+    shortLabel: "DevOps & Cloud",
     title: "DevOps & Cloud",
-    color: "from-blue-500/30 to-indigo-500/5",
-    theme: "blue",
+    subtitle: "Containers, pipelines & deployments",
+    icon: Cloud,
+    accentGlow: "rgba(99, 102, 241, 0.16)",
+    badgeClass: "text-indigo-300 border-indigo-400/25 bg-indigo-500/10",
+    dotClass: "bg-indigo-400",
+    gridSpan: "lg:col-span-2",
+    tileGridClass: "grid-cols-2",
     tech: [
-      { name: "Docker", icon: <FaDocker className="text-[#2496ED]" /> },
-      { name: "AWS", icon: <FaAws className="text-[#FF9900]" /> },
-      { name: "Git", icon: <FaGitAlt className="text-[#F05032]" /> },
-      { name: "CI/CD", icon: <span className="text-blue-400 text-lg">♾️</span> },
+      { name: "Docker", role: "Containers", icon: FaDocker, iconColor: "text-[#2496ED]" },
+      { name: "AWS", role: "Cloud Infra", icon: FaAws, iconColor: "text-[#FF9900]" },
+      { name: "Git", role: "Version Control", icon: FaGitAlt, iconColor: "text-[#F05032]" },
+      { name: "CI/CD", role: "Automation", icon: SiGithubactions, iconColor: "text-indigo-400" },
     ],
   },
   {
-    title: "Mobile / App Dev",
-    color: "from-purple-500/30 to-fuchsia-500/5",
-    theme: "purple",
+    id: "mobile",
+    shortLabel: "Mobile",
+    title: "Mobile & Web Apps",
+    subtitle: "Cross-platform & installable experiences",
+    icon: Smartphone,
+    accentGlow: "rgba(168, 85, 247, 0.15)",
+    badgeClass: "text-purple-300 border-purple-400/25 bg-purple-500/10",
+    dotClass: "bg-purple-400",
+    gridSpan: "lg:col-span-2",
+    tileGridClass: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-2",
     tech: [
-      { name: "React Native", icon: <FaReact className="text-[#61DAFB]" /> },
-      { name: "Expo", icon: <SiExpo className="text-white" /> },
-      { name: "PWA", icon: <span className="text-purple-400">📱</span> },
+      { name: "React Native", role: "iOS & Android", icon: FaReact, iconColor: "text-[#61DAFB]" },
+      { name: "Expo", role: "Native Tooling", icon: SiExpo, iconColor: "text-white" },
+      { name: "PWA", role: "Offline-First", icon: Globe, iconColor: "text-purple-400" },
     ],
   },
 ];
 
-// TechCard Component with SpotLight effect
-const TechCard = ({ tech }) => {
-  const cardRef = useRef(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
+const ALL_TECH = CATEGORIES.flatMap((cat) => cat.tech);
+
+function TechTile({ tech, accentGlow }) {
+  const tileRef = useRef(null);
+  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const Icon = tech.icon;
 
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    setMousePosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    if (!tileRef.current) return;
+    const rect = tileRef.current.getBoundingClientRect();
+    setCoords({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
   return (
     <motion.div
-      ref={cardRef}
+      ref={tileRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      whileHover={{ scale: 1.05, y: -5 }}
-      whileTap={{ scale: 0.95 }}
-      className="group relative flex items-center gap-4 px-6 py-4 rounded-2xl 
-                 bg-[#0a0a0a]/80 border border-white/5 backdrop-blur-xl
-                 transition-all overflow-hidden cursor-grab active:cursor-grabbing
-                 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:shadow-[0_8px_30px_rgba(255,255,255,0.08)]
-                 hover:border-white/20 select-none min-w-max"
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      className="group/tile relative flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl
+                 bg-white/[0.025] border border-white/[0.07]
+                 hover:bg-white/[0.05] hover:border-white/20
+                 transition-colors duration-300 overflow-hidden select-none"
     >
-      {/* Interactive Spotlight Overlay */}
-      <motion.div
-        className="absolute inset-0 z-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+      {/* Cursor spotlight (desktop hover) */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover/tile:opacity-100 transition-opacity duration-300"
         style={{
-          background: `radial-gradient(120px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255,255,255,0.06), transparent 40%)`,
+          background: `radial-gradient(90px circle at ${coords.x}px ${coords.y}px, ${accentGlow}, transparent 70%)`,
         }}
       />
-      
-      {/* Subtle bottom glow on hover */}
-      <div className="absolute -bottom-px left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-      <div className="relative z-10 text-2xl filter drop-shadow-[0_0_8px_rgba(255,255,255,0.1)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.3)] transition-all duration-300">
-        {tech.icon}
+      <div className="relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-black/50 border border-white/[0.08] group-hover/tile:border-white/20 transition-colors">
+        <Icon className={`text-lg sm:text-xl ${tech.iconColor} transition-transform duration-300 group-hover/tile:scale-110`} />
       </div>
 
-      <span className="relative z-10 text-white/80 font-medium tracking-wide group-hover:text-white transition-colors duration-300">
-        {tech.name}
-      </span>
+      <div className="relative z-10 min-w-0">
+        <p className="text-xs sm:text-sm font-semibold text-white/90 truncate group-hover/tile:text-white transition-colors">
+          {tech.name}
+        </p>
+        <p className="text-[11px] text-white/40 truncate group-hover/tile:text-white/60 transition-colors">
+          {tech.role}
+        </p>
+      </div>
     </motion.div>
   );
-};
+}
 
-// MarqueeRow Component
-const MarqueeRow = ({ cat, index }) => {
-  const direction = index % 2 === 0 ? 1 : -1;
-  const baseSpeed = 40 + index * 5; // vary speeds slightly
-  
-  // Create an array that repeats enough times to ensure seamless infinite scrolling
-  const repeatedTech = [...cat.tech, ...cat.tech, ...cat.tech, ...cat.tech, ...cat.tech, ...cat.tech];
+function CategoryBentoCard({ cat, index, isFiltered }) {
+  const CategoryIcon = cat.icon;
 
   return (
-    <div className="relative group/row">
-      {/* Category Header */}
-      <div className="flex items-center gap-4 mb-5 ml-12 md:ml-24">
-        <h3 className="text-white/40 text-xs md:text-sm font-semibold uppercase tracking-[0.25em]">
-          {cat.title}
-        </h3>
-        <div className="h-px w-12 bg-gradient-to-r from-white/20 to-transparent" />
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.45, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      className={`group/card relative rounded-3xl bg-[#0c0c10]/90 border border-white/[0.08]
+                  hover:border-white/[0.16] p-5 sm:p-6 md:p-7 overflow-hidden backdrop-blur-xl
+                  transition-colors duration-300 ${isFiltered ? "col-span-full" : cat.gridSpan}`}
+    >
+      {/* Subtle top-right category ambient glow */}
+      <div
+        className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full blur-3xl opacity-60 group-hover/card:opacity-100 transition-opacity duration-500"
+        style={{ background: cat.accentGlow }}
+      />
+
+      {/* Card Header */}
+      <div className="relative z-10 flex items-start justify-between gap-4 mb-5 sm:mb-6">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl border ${cat.badgeClass}`}>
+            <CategoryIcon className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight truncate">
+              {cat.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-white/45 mt-0.5 line-clamp-1">
+              {cat.subtitle}
+            </p>
+          </div>
+        </div>
+
+        <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-white/50 bg-white/[0.04] border border-white/[0.08]">
+          <span className={`w-1.5 h-1.5 rounded-full ${cat.dotClass}`} />
+          {String(cat.tech.length).padStart(2, "0")}
+        </span>
       </div>
 
-      {/* Row Track */}
-      <div className="relative flex overflow-hidden w-full">
-        {/* Ambient Glow behind the row */}
-        <div 
-          className="absolute inset-0 opacity-20 blur-[60px] pointer-events-none mix-blend-screen transition-opacity duration-700 group-hover/row:opacity-40"
-          style={{ 
-            background: `linear-gradient(90deg, transparent, ${cat.color.split(' ')[0].replace('from-', '').replace('/30', '')}, transparent)` 
-          }}
-        />
-
-        {/* Fading Edges */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#030303] to-transparent z-20 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#030303] to-transparent z-20 pointer-events-none" />
-
-        {/* Scrolling Content - Use framer motion drag for extra interaction */}
-        <motion.div
-          drag="x"
-          dragConstraints={{ left: -1000, right: 0 }}
-          className="flex gap-4 md:gap-6 py-2 px-4 w-max cursor-grab active:cursor-grabbing"
-          animate={{
-            x: direction === 1 ? ["0%", "-50%"] : ["-50%", "0%"],
-          }}
-          transition={{
-            x: {
-              repeat: Infinity,
-              repeatType: "loop",
-              duration: baseSpeed,
-              ease: "linear",
-            },
-          }}
-        >
-          {repeatedTech.map((tech, idx) => (
-            <TechCard key={`${tech.name}-${idx}`} tech={tech} />
-          ))}
-        </motion.div>
+      {/* Tech Tiles Grid */}
+      <div
+        className={`relative z-10 grid gap-2.5 sm:gap-3 ${
+          isFiltered ? "grid-cols-2 sm:grid-cols-3" : cat.tileGridClass
+        }`}
+      >
+        {cat.tech.map((tech) => (
+          <TechTile key={tech.name} tech={tech} accentGlow={cat.accentGlow} />
+        ))}
       </div>
-    </div>
+    </motion.div>
   );
-};
+}
 
 const MyArsenal = () => {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
+  const [activeTab, setActiveTab] = useState("all");
+
+  const visibleCategories =
+    activeTab === "all"
+      ? CATEGORIES
+      : CATEGORIES.filter((cat) => cat.id === activeTab);
 
   return (
-    <section 
-      ref={sectionRef} 
-      className="relative w-full bg-[#030303] py-32 overflow-hidden selection:bg-white/10"
+    <section
+      ref={sectionRef}
       id="arsenal"
+      className="relative w-full bg-[#050507] py-24 md:py-32 px-5 sm:px-8 lg:px-24 overflow-hidden selection:bg-indigo-500/20"
     >
-      {/* Noise Texture Overlay for premium feel */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "url('https://grainy-gradients.vercel.app/noise.svg')" }} />
+      {/* Subtle architectural background glow */}
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[min(90vw,780px)] h-[360px] bg-indigo-500/[0.07] rounded-full blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-0 right-1/4 w-[420px] h-[420px] bg-cyan-500/[0.05] rounded-full blur-[130px]" />
 
-      {/* Background Lighting Elements */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none mix-blend-screen" />
-      <div className="absolute bottom-0 left-1/4 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[150px] pointer-events-none mix-blend-screen" />
-
-      {/* Header Section */}
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center mb-24 relative z-10 px-4"
-      >
+      <div className="relative z-10 max-w-7xl mx-auto">
+        {/* Section Header */}
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={isInView ? { scale: 1, opacity: 1 } : { scale: 0.9, opacity: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-2 py-2 rounded-full border border-white/10 bg-white/[0.02] backdrop-blur-md mb-8 shadow-inner"
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center max-w-2xl mx-auto mb-10 md:mb-14"
         >
-          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse " />
-          <span className="text-white/60   uppercase tracking-widest text-xl  tracking-tight md:text-7xl font-bold">
-             My Arsenal
-          </span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-md mb-5">
+            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-white/70">
+              Tech Stack & Tooling
+            </span>
+          </div>
+
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-light tracking-tight text-white/90">
+            My{" "}
+            <span className="font-semibold text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+              Arsenal
+            </span>
+          </h2>
+
+          <p className="mt-4 text-sm sm:text-base text-white/50 leading-relaxed">
+            Production-tested frameworks, backend runtimes, and cloud tools I use to architect fast, reliable software.
+          </p>
         </motion.div>
 
-     
-      </motion.div>
+        {/* Responsive Category Filter Tabs */}
+        <div className="mb-8 md:mb-10 flex justify-start sm:justify-center overflow-x-auto no-scrollbar pb-1 -mx-5 px-5 sm:mx-0 sm:px-0">
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setActiveTab("all")}
+              className={`relative px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === "all" ? "text-white" : "text-white/50 hover:text-white/80"
+              }`}
+            >
+              {activeTab === "all" && (
+                <motion.span
+                  layoutId="arsenalFilterPill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-white/[0.1] border border-white/15"
+                />
+              )}
+              <span className="relative z-10">All ({ALL_TECH.length})</span>
+            </button>
 
-      {/* Categories Scroller Container */}
-      <div className="flex flex-col gap-12 md:gap-20">
-        {categories.map((cat, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.7, delay: 0.1 * i, ease: [0.16, 1, 0.3, 1] }}
+            {CATEGORIES.map((cat) => {
+              const isActive = activeTab === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveTab(cat.id)}
+                  className={`relative px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive ? "text-white" : "text-white/50 hover:text-white/80"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="arsenalFilterPill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-white/[0.1] border border-white/15"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bento Architecture Grid */}
+        <div
+          className={`grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6 ${
+            activeTab === "all" ? "lg:grid-cols-6" : "max-w-3xl mx-auto"
+          }`}
+        >
+          {visibleCategories.map((cat, idx) => (
+            <CategoryBentoCard
+              key={cat.id}
+              cat={cat}
+              index={idx}
+              isFiltered={activeTab !== "all"}
+            />
+          ))}
+        </div>
+
+        {/* Sleek Continuous Engineering Stack Ticker */}
+        <div className="relative mt-12 md:mt-16 pt-8 border-t border-white/[0.06] overflow-hidden">
+          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-r from-[#050507] to-transparent z-10" />
+          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-l from-[#050507] to-transparent z-10" />
+
+          <div
+            className="flex w-max gap-3 sm:gap-4 animate-marquee"
+            style={{ animation: "marquee 36s linear infinite" }}
           >
-            <MarqueeRow cat={cat} index={i} />
-          </motion.div>
-        ))}
+            {[...ALL_TECH, ...ALL_TECH].map((tech, idx) => {
+              const Icon = tech.icon;
+              return (
+                <div
+                  key={`${tech.name}-${idx}`}
+                  className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.025] border border-white/[0.07] text-xs sm:text-sm text-white/70 whitespace-nowrap"
+                >
+                  <Icon className={`text-sm sm:text-base ${tech.iconColor}`} />
+                  <span>{tech.name}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      
     </section>
   );
 };
