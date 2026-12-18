@@ -7,12 +7,22 @@ export function CTASection() {
    
   const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
   const [data, setData] = useState([]);
+  const [resumeUrl, setResumeUrl] = useState('');
   const fetchData = async () => {
     try {
-      const res = await fetch(`${backendUrl}/api/about`);
-      const data = await res.json();
-      setData([data]);
-      // console.log(data);
+      const [aboutRes, resumeRes] = await Promise.all([
+        fetch(`${backendUrl}/api/about`),
+        fetch(`${backendUrl}/api/resume`),
+      ]);
+      const aboutJson = await aboutRes.json();
+      setData(aboutJson ? [aboutJson] : []);
+
+      if (resumeRes.ok) {
+        const resumeJson = await resumeRes.json();
+        if (resumeJson) {
+          setResumeUrl(resumeJson.fileUrl || `${backendUrl}${resumeJson.viewPath || '/api/resume/file'}`);
+        }
+      }
     }
     catch (err) {
       console.error(err);
@@ -104,6 +114,19 @@ export function CTASection() {
         {/* Glow hover */}
         <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-indigo-500/10 blur-xl"></span>
       </motion.a>
+
+      {resumeUrl && (
+        <motion.a
+          href={resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.95 }}
+          className="group px-10 py-5 rounded-full border border-indigo-400/30 bg-indigo-500/10 hover:bg-indigo-500/20 transition font-semibold relative overflow-hidden"
+        >
+          <span className="relative z-10">📄 View Resume</span>
+        </motion.a>
+      )}
 
     </div>
   ))}

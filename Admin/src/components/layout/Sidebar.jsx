@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, FolderKanban, FileBadge, Code2, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, FileBadge, Code2, FileText, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { NavLink, useLocation,useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 const navItems = [
@@ -11,6 +11,7 @@ const navItems = [
   {name: 'About', icon: Code2, path: '/about' },
   { name: 'Experience', icon: Code2, path: '/experience' },
   { name: 'Client Recommendations', icon: Code2, path: '/client-recom' },
+  { name: 'Resume', icon: FileText, path: '/resume' },
   { name: 'Logout', icon: X },
 ];
 
@@ -93,7 +94,7 @@ const handleLogout = async () => {
           </button>
         </div>
 
-       <nav className="flex-1 px-4 space-y-2 mt-4 overflow-hidden">
+       <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto overflow-x-hidden">
   {navItems.map((item) => {
     
     // 🔥 SPECIAL CASE: LOGOUT

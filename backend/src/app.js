@@ -13,6 +13,7 @@ const capabilityRoutes = require('./routes/capability.routes');
 const AboutRoutes = require('./routes/about.routes');
 const ExperienceRoutes = require('./routes/Experience.Routes');
 const ClientRecomRoutes = require('./routes/clientRecom.routes');
+const ResumeRoutes = require('./routes/resume.routes');
 // Configure secure CORS
 // In production, process.env.FRONTEND_URL should be defined
 const allowedOrigins = [process.env.FRONTEND_URL,  "https://sudhanshu-sde.in",
@@ -54,6 +55,7 @@ console.log("About route loaded ✅");
 app.use('/api/about', AboutRoutes);
 app.use('/api/experience', ExperienceRoutes);
 app.use('/api/clientRecom', ClientRecomRoutes);
+app.use('/api/resume', ResumeRoutes);
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('[Error Handler]: ', err);

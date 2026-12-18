@@ -9,6 +9,7 @@ import ProtectedRoute from './components/protected/protectedroutes';
 import About from './pages/About';
 import ExperienceAdmin from './pages/ExperienceAdmin';
 import ClientRecomAdmin from './pages/ClientRecomendation';
+import Resume from './pages/Resume';
 const App = () => {
   return (
     <BrowserRouter>
@@ -51,6 +52,11 @@ const App = () => {
           <Route path='/client-recom' element={
             <ProtectedRoute>
               <ClientRecomAdmin />
+            </ProtectedRoute>
+          } />
+          <Route path='/resume' element={
+            <ProtectedRoute>
+              <Resume />
             </ProtectedRoute>
           } />
 
